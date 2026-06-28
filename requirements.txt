@@ -1,0 +1,7 @@
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+joblib>=1.3
+# Optional accelerator — the code uses XGBoost if installed, else falls back to
+# scikit-learn's GradientBoosting (so the project runs with the deps above alone):
+# xgboost>=2.0

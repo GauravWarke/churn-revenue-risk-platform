@@ -1,0 +1,12 @@
+# venv / cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# generated artifacts (recreate with the scripts)
+data/
+*.joblib
+*.csv
+*.jsonl
+.env
