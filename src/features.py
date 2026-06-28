@@ -1,29 +1,20 @@
-"""RFM feature engineering from the raw transaction log."""
-from datetime import datetime
+"""Load the CoralPay account table and expose the model feature columns."""
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-REF_DATE = datetime(2026, 1, 1)
 
-FEATURE_COLS = ["recency", "frequency", "monetary", "avg_amount", "tenure"]
+FEATURE_COLS = ["mrr_aud", "tenure_months", "monthly_txn_count", "avg_txn_value_aud",
+                "support_tickets_90d", "payment_failures_90d", "days_since_last_login"]
 
 
-def build_features() -> pd.DataFrame:
-    tx = pd.read_csv(DATA / "transactions.csv", parse_dates=["date"])
-    g = tx.groupby("customer_id")
-    feats = pd.DataFrame({
-        "recency": (REF_DATE - g["date"].max()).dt.days,        # days since last txn
-        "frequency": g["amount"].count(),                        # # of transactions
-        "monetary": g["amount"].sum(),                           # total spend
-        "avg_amount": g["amount"].mean(),
-        "tenure": (g["date"].max() - g["date"].min()).dt.days,   # span of activity
-    }).reset_index()
-    feats["tenure"] = feats["tenure"].fillna(0)
-    return feats
+def build_dataset() -> pd.DataFrame:
+    df = pd.read_csv(DATA / "accounts.csv")
+    df["tickets_per_month"] = (df["support_tickets_90d"] / 3).round(2)   # derived signal
+    return df
 
 
 if __name__ == "__main__":
-    print(build_features().head())
+    print(build_dataset().head())
